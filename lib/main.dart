@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'auth/screens/login_screen.dart';
 import 'core/theme/app_theme.dart';
-import 'screens/booking_history/booking_history_screen.dart';
-import 'screens/home/home_screen.dart';
-import 'screens/profile/profile_screen.dart';
-import 'screens/rooms/rooms_screen.dart';
+import 'features/auth/screens/forgot_pw_1.dart';
+import 'features/auth/screens/login_screen.dart';
+import 'features/booking_history/screens/booking_history_page.dart';
+import 'features/home/screen/homepage.dart';
+import 'features/room/screens/rooms_page.dart';
+import 'features/inventory/screens/inventory_page.dart';
+import 'features/inventory/screens/inventory_cart.dart';
+import 'features/profile/screens/profile_page.dart';
+import 'features/notification/screens/notification_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,13 +25,13 @@ void main() {
     ),
   );
 
-  runApp(const InvoksApp(home: LoginScreen()));
+  runApp(const InvoksApp());
 }
 
 class InvoksApp extends StatelessWidget {
-  const InvoksApp({super.key, this.home = const HomeScreen()});
+  const InvoksApp({super.key, this.home});
 
-  final Widget home;
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
@@ -35,15 +39,21 @@ class InvoksApp extends StatelessWidget {
       title: 'INVOKS',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: home,
+
+      // Default halaman pertama
+      home: home ?? const LoginScreen(),
+
       routes: {
-        '/login': (context) => const LoginScreen(),
         '/home': (context) => const HomeScreen(),
-        '/booking-history': (context) => const BookingHistoryScreen(),
         '/rooms': (context) => const RoomsScreen(),
+        '/inventory': (context) => const InventoryPage(),
+        '/booking-history': (context) => const BookingHistoryScreen(),
+        '/cart': (context) => const InventoryCartScreen(),
         '/profile': (context) => const ProfileScreen(),
+        '/login': (context) => const LoginScreen(),
+        '/forgot-password': (context) => const ForgotPw1Screen(),
+        '/notifications': (context) => const NotificationPage(),
       },
     );
   }
 }
-
