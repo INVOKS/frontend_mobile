@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../models/ai_message.dart';
+import '../../models/room_recommendation.dart';
+import '../../viewmodels/invoks_ai_controller.dart';
+import '../widgets/ai_chat_bubble.dart';
+import '../widgets/ai_chat_input.dart';
+import '../widgets/ai_header.dart';
+import '../widgets/ai_typing_indicator.dart';
+import '../widgets/room_recommendation_card.dart';
+import '../widgets/room_search_form.dart';
+
+class InvoksAiPage extends StatefulWidget {
+  const InvoksAiPage({super.key});
+
+  @override
+  State<InvoksAiPage> createState() => _InvoksAiPageState();
+}
+
+class _InvoksAiPageState extends State<InvoksAiPage> {
+  late final InvoksAiController _controller;
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = InvoksAiController();
+    _controller.addListener(_onControllerUpdate);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onControllerUpdate);
+    _controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onControllerUpdate() {
+    setState(() {});
+    _scrollToBottom();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final messages = _controller.messages;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: const AiHeader(),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                controller: _scrollController,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                itemCount: messages.length + (_controller.isLoading ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index == messages.length && _controller.isLoading) {
+                    return const Align(
+                      alignment: Alignment.centerLeft,
+                      child: AiTypingIndicator(),
+                    );
+                  }
+
+                  final message = messages[index];
+
+                  if (message.type == AiMessageType.roomSearchForm) {
+                    return RoomSearchForm(
+                      onSubmit: (req) => _controller.submitSearchRequest(req),
+                    );
+                  }
+
+                  if (message.type == AiMessageType.roomRecommendationResult) {
+                    final recs = (message.data as List<AiRoomRecommendation>?) ?? [];
+                    return RoomRecommendationCard(
+                      recommendations: recs,
+                      onAdjustNeeds: () => _controller.showSearchFormAgain(),
+                    );
+                  }
+
+                  return AiChatBubble(message: message);
+                },
+              ),
+            ),
+
+            AiChatInput(
+              enabled: !_controller.isLoading,
+              onSend: (text) => _controller.sendUserMessage(text),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

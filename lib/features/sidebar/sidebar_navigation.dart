@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'controller/sidebar_controller.dart';
+import 'viewmodels/sidebar_controller.dart';
 
 class SidebarNavigation {
   static const Map<int, String> routes = {

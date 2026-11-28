@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fe_mobile/features/sidebar/sidebar.dart';
 import 'package:fe_mobile/main.dart';
-import 'package:fe_mobile/screens/home/widgets/home_app_bar.dart';
+import 'package:fe_mobile/features/home/views/widgets/home_app_bar.dart';
 
 void main() {
   testWidgets('homepage displays both favorite sections', (tester) async {

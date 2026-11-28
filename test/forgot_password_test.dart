@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fe_mobile/features/auth/controller/auth_controller.dart';
-import 'package:fe_mobile/features/auth/screens/forgot_pw_1.dart';
-import 'package:fe_mobile/features/auth/screens/forgot_pw_2.dart';
-import 'package:fe_mobile/features/auth/screens/forgot_pw_3.dart';
-import 'package:fe_mobile/features/auth/screens/forgot_pw_success.dart';
-import 'package:fe_mobile/features/auth/screens/login_screen.dart';
-import 'package:fe_mobile/features/profile/screens/profile_page.dart';
+import 'package:fe_mobile/features/auth/viewmodels/auth_controller.dart';
+import 'package:fe_mobile/features/auth/views/screens/forgot_pw_1.dart';
+import 'package:fe_mobile/features/auth/views/screens/forgot_pw_2.dart';
+import 'package:fe_mobile/features/auth/views/screens/forgot_pw_3.dart';
+import 'package:fe_mobile/features/auth/views/screens/forgot_pw_success.dart';
+import 'package:fe_mobile/features/auth/views/screens/login_screen.dart';
+import 'package:fe_mobile/features/profile/views/screens/profile_page.dart';
 
 void main() {
   group('AuthController Validator Unit Tests', () {
