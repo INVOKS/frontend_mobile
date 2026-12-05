@@ -110,11 +110,6 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
       backgroundColor: background,
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Pencarian belum tersedia.')),
-          );
-        },
       ),
       body: Stack(
         children: [

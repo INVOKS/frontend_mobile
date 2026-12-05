@@ -1,39 +1,18 @@
 import 'package:flutter/foundation.dart';
-
+import '../models/inventory_cart.dart';
+import '../models/inventory_cart_entry.dart';
 import '../models/inventory_item.dart';
-
-class InventoryCartEntry {
-  InventoryCartEntry({
-    required this.item,
-    required this.unitCode,
-    required Map<DateTime, List<int>> schedule,
-  }) : schedule = {
-         for (final entry in schedule.entries)
-           DateTime(
-             entry.key.year,
-             entry.key.month,
-             entry.key.day,
-           ): List<int>.of(entry.value)
-             ..sort(),
-       };
-
-  final InventoryItem item;
-  final String unitCode;
-  final Map<DateTime, List<int>> schedule;
-}
+export '../models/inventory_cart.dart';
+export '../models/inventory_cart_entry.dart';
 
 class InventoryCartController extends ChangeNotifier {
   InventoryCartController._();
 
   static final InventoryCartController instance = InventoryCartController._();
 
-  final List<InventoryCartEntry> _entries = [];
+  InventoryCart _cart = const InventoryCart();
 
-  List<InventoryCartEntry> get entries => List.unmodifiable(_entries);
-
-  int get count => _entries.length;
-
-  bool get isEmpty => _entries.isEmpty;
+  InventoryCart get cart => _cart;
 
   void addOrUpdate({
     required InventoryItem item,
@@ -56,29 +35,34 @@ class InventoryCartController extends ChangeNotifier {
       schedule: schedule,
     );
 
-    final index = _entries.indexWhere(
+    final currentList = List<InventoryCartEntry>.from(_cart.items);
+    final index = currentList.indexWhere(
       (existing) =>
           existing.item.id == item.id && existing.unitCode == unitCode,
     );
 
     if (index >= 0) {
-      _entries[index] = entry;
+      currentList[index] = entry;
     } else {
-      _entries.add(entry);
+      currentList.add(entry);
     }
 
+    _cart = _cart.copyWith(items: currentList);
     notifyListeners();
   }
 
   void removeUnit(String itemId, String unitCode) {
-    _entries.removeWhere(
-      (entry) => entry.item.id == itemId && entry.unitCode == unitCode,
-    );
+    final currentList = List<InventoryCartEntry>.from(_cart.items)
+      ..removeWhere(
+        (entry) => entry.item.id == itemId && entry.unitCode == unitCode,
+      );
+
+    _cart = _cart.copyWith(items: currentList);
     notifyListeners();
   }
 
   void clear() {
-    _entries.clear();
+    _cart = const InventoryCart();
     notifyListeners();
   }
 }

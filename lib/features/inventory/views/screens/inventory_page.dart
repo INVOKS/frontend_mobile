@@ -38,11 +38,6 @@ class _InventoryPageState extends State<InventoryPage> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
   void _handleMenuSelected(int index) {
     SidebarNavigation.navigate(
       context: context,
@@ -62,9 +57,6 @@ class _InventoryPageState extends State<InventoryPage> {
       backgroundColor: Colors.white,
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: () {
-          _showMessage('Fitur pencarian belum tersedia.');
-        },
       ),
 
       body: Stack(
@@ -100,10 +92,10 @@ class _InventoryPageState extends State<InventoryPage> {
             child: AnimatedBuilder(
               animation: InventoryCartController.instance,
               builder: (context, child) {
-                final cart = InventoryCartController.instance;
+                final cart = InventoryCartController.instance.cart;
                 final hasItems = cart.count > 0;
 
-                final itemNames = cart.entries
+                final itemNames = cart.items
                     .map((entry) => entry.item.name)
                     .toSet()
                     .toList();

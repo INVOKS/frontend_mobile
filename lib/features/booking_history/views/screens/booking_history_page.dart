@@ -45,12 +45,6 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
     super.dispose();
   }
 
-  void _showSearchPlaceholder() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Halaman pencarian akan segera hadir.')),
-    );
-  }
-
   void _handleMenuSelected(int index) {
     SidebarNavigation.navigate(
       context: context,
@@ -92,7 +86,6 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
       // Navbar INVOKS
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: _showSearchPlaceholder,
       ),
 
       body: Stack(

@@ -38,14 +38,14 @@ class _InventoryCartBookingFormScreenState
   final _formKey = GlobalKey<FormState>();
   final _picController = TextEditingController();
   final _phoneController = TextEditingController();
-  final cart = InventoryCartController.instance;
+  final _cartController = InventoryCartController.instance;
 
   static const blue = Color(0xFF005B96);
 
   @override
   void initState() {
     super.initState();
-    cart.addListener(_refresh);
+    _cartController.addListener(_refresh);
   }
 
   void _refresh() {
@@ -54,7 +54,7 @@ class _InventoryCartBookingFormScreenState
 
   @override
   void dispose() {
-    cart.removeListener(_refresh);
+    _cartController.removeListener(_refresh);
     _picController.dispose();
     _phoneController.dispose();
     super.dispose();
@@ -92,7 +92,7 @@ class _InventoryCartBookingFormScreenState
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    if (cart.isEmpty) return;
+    if (_cartController.cart.isEmpty) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -106,7 +106,7 @@ class _InventoryCartBookingFormScreenState
 
   @override
   Widget build(BuildContext context) {
-    final entries = cart.entries;
+    final entries = _cartController.cart.items;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F8F8),
@@ -233,7 +233,10 @@ class _InventoryCartBookingFormScreenState
                             IconButton(
                               tooltip: 'Hapus unit',
                               onPressed: () {
-                                cart.removeUnit(entry.item.id, entry.unitCode);
+                                _cartController.removeUnit(
+                                  entry.item.id,
+                                  entry.unitCode,
+                                );
                               },
                               icon: const Icon(
                                 Icons.delete_outline,
@@ -520,9 +523,6 @@ class _InventoryBookingFormScreenState
 
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: () {
-          _showMessage('Pencarian belum tersedia.');
-        },
       ),
 
       body: Stack(

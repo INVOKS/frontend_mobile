@@ -7,7 +7,7 @@ import '../../../../data/services/dummy_data.dart';
 import '../../../sidebar/viewmodels/sidebar_controller.dart';
 import '../../../sidebar/views/widgets/sidebar_overlay.dart';
 
-import 'user_profile.dart';
+import '../../models/user_profile.dart';
 import '../../../home/views/screens/homepage.dart';
 import '../../../home/views/widgets/home_app_bar.dart';
 import '../widgets/profile_avatar.dart';
@@ -137,12 +137,6 @@ class _AccountInfoScreenState extends State<AccountInfoScreen> {
     }
   }
 
-  void _showSearchPlaceholder() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fitur pencarian akan segera hadir.')),
-    );
-  }
-
   void _handleChangePhoto() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Fitur ubah foto segera hadir.')),
@@ -201,7 +195,6 @@ class _AccountInfoScreenState extends State<AccountInfoScreen> {
             backgroundColor: AppColors.background,
             appBar: HomeAppBar(
               onMenuPressed: _sidebarController.openSidebar,
-              onSearchPressed: _showSearchPlaceholder,
             ),
             body: GestureDetector(
               behavior: HitTestBehavior.opaque,

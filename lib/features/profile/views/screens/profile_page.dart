@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../data/services/dummy_data.dart';
-import 'user_profile.dart';
+import '../../models/user_profile.dart';
 import 'account_info.dart';
 import '../../../home/views/widgets/home_app_bar.dart';
 import '../widgets/profile_header.dart';
@@ -38,12 +38,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void dispose() {
     _sidebarController.dispose();
     super.dispose();
-  }
-
-  void _showSearchPlaceholder() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fitur pencarian akan segera hadir.')),
-    );
   }
 
   void _onMenuSelected(int index) {
@@ -120,7 +114,6 @@ void _handleAboutApp() {
           backgroundColor: AppColors.background,
           appBar: HomeAppBar(
             onMenuPressed: _sidebarController.openSidebar,
-            onSearchPressed: _showSearchPlaceholder,
           ),
           body: ValueListenableBuilder<UserProfile>(
             valueListenable: userProfileNotifier,

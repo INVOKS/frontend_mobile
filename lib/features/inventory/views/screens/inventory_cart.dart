@@ -17,7 +17,7 @@ class InventoryCartScreen extends StatefulWidget {
 class _InventoryCartScreenState extends State<InventoryCartScreen> {
   final SidebarController _sidebarController = SidebarController();
 
-  final cart = InventoryCartController.instance;
+  final _cartController = InventoryCartController.instance;
 
   static const yellow = Color(0xFFFFD33D);
 
@@ -25,7 +25,7 @@ class _InventoryCartScreenState extends State<InventoryCartScreen> {
   void initState() {
     super.initState();
     _sidebarController.selectMenu(5);
-    cart.addListener(_refresh);
+    _cartController.addListener(_refresh);
   }
 
   void _refresh() {
@@ -34,22 +34,19 @@ class _InventoryCartScreenState extends State<InventoryCartScreen> {
 
   @override
   void dispose() {
-    cart.removeListener(_refresh);
+    _cartController.removeListener(_refresh);
     _sidebarController.dispose();
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
   void _openBookingForm() {
-    if (cart.isEmpty) return;
+    if (_cartController.cart.isEmpty) return;
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => InventoryCartBookingFormScreen(entries: cart.entries),
+        builder: (_) => InventoryCartBookingFormScreen(
+          entries: _cartController.cart.items,
+        ),
       ),
     );
   }
@@ -80,7 +77,7 @@ void _handleMenuSelected(int index) {
     // Kelompokkan unit berdasarkan jenis barang.
     final groups = <String, List<InventoryCartEntry>>{};
 
-    for (final entry in cart.entries) {
+    for (final entry in _cartController.cart.items) {
       groups.putIfAbsent(entry.item.id, () => []).add(entry);
     }
 
@@ -88,9 +85,6 @@ void _handleMenuSelected(int index) {
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: () {
-          _showMessage('Pencarian belum tersedia.');
-        },
       ),
       body: Stack(
         children: [
@@ -142,7 +136,7 @@ void _handleMenuSelected(int index) {
               heroTag: 'cart-next',
               backgroundColor: yellow,
               foregroundColor: Colors.black,
-              onPressed: cart.isEmpty ? null : _openBookingForm,
+              onPressed: _cartController.cart.isEmpty ? null : _openBookingForm,
               child: const Icon(Icons.arrow_circle_right, size: 31),
             ),
           ),

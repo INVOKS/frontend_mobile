@@ -122,11 +122,6 @@ class _NotificationPageState extends State<NotificationPage> {
       backgroundColor: const Color(0xFFF4F4F4),
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Pencarian belum tersedia.')),
-          );
-        },
       ),
       body: Stack(
         children: [

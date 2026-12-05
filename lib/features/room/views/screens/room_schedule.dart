@@ -258,13 +258,6 @@ class _RoomScheduleScreenState extends State<RoomScheduleScreen> {
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Pencarian belum tersedia.'),
-            ),
-          );
-        },
       ),
       body: Stack(
         children: [

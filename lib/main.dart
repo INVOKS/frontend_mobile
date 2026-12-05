@@ -12,6 +12,7 @@ import 'features/inventory/views/screens/inventory_cart.dart';
 import 'features/profile/views/screens/profile_page.dart';
 import 'features/notification/views/screens/notification_page.dart';
 import 'features/invoks_ai/views/screens/invoks_ai_page.dart';
+import 'features/search/views/screens/search_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,6 +56,7 @@ class InvoksApp extends StatelessWidget {
         '/forgot-password': (context) => const ForgotPw1Screen(),
         '/notifications': (context) => const NotificationPage(),
         '/invoks-ai': (context) => const InvoksAiPage(),
+        '/search': (context) => const SearchPage(),
       },
     );
   }

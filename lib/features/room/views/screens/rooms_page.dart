@@ -15,7 +15,6 @@ import '../widgets/floor_header.dart';
 import '../widgets/room_timeline_tile.dart';
 import 'room_detail.dart';
 import 'room_schedule.dart';
-import 'room_recomendation_page.dart';
 
 class RoomsScreen extends StatefulWidget {
   const RoomsScreen({super.key});
@@ -36,14 +35,6 @@ class _RoomsScreenState extends State<RoomsScreen>
   // Menyimpan lantai terpilih untuk masing-masing gedung.
   // null = tampilkan semua lantai.
   final Map<int, String?> _selectedFloor = {};
-
-  void _openRecommendations() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const RoomRecommendationPage(),
-      ),
-    );
-  }
 
   @override
   void initState() {
@@ -78,16 +69,6 @@ class _RoomsScreenState extends State<RoomsScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // Search
-  // ---------------------------------------------------------------------------
-
-  void _showSearchPlaceholder() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fitur pencarian akan segera hadir.')),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
   // Sidebar navigation
   // ---------------------------------------------------------------------------
 
@@ -116,7 +97,6 @@ class _RoomsScreenState extends State<RoomsScreen>
           // -----------------------------------------------------------------
           appBar: HomeAppBar(
             onMenuPressed: _sidebarController.openSidebar,
-            onSearchPressed: _showSearchPlaceholder,
           ),
 
           // -----------------------------------------------------------------
@@ -131,26 +111,6 @@ class _RoomsScreenState extends State<RoomsScreen>
               BuildingTabBar(
                 tabController: _tabController,
                 labels: buildingNames,
-              ),
-
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: _openRecommendations,
-                    icon: const Icon(Icons.auto_awesome),
-                    label: const Text('Cari Rekomendasi Ruangan'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
-                ),
               ),
 
               // -------------------------------------------------------------

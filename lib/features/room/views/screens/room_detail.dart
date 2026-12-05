@@ -97,13 +97,6 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
       backgroundColor: AppColors.background,
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Fitur pencarian akan segera hadir.'),
-            ),
-          );
-        },
       ),
       body: Stack(
         children: [

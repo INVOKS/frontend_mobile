@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/constants/app_assets.dart';
 import '../../features/inventory/models/inventory_item.dart';
 import '../../features/room/models/room.dart';
-import '../../features/profile/views/screens/user_profile.dart';
+import '../../features/profile/models/user_profile.dart';
 
 const topFavoriteRooms = <Room>[
   Room(

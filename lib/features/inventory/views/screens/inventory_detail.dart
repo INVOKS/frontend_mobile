@@ -62,11 +62,6 @@ class _InventoryDetailScreenState extends State<InventoryDetailScreen> {
             const SnackBar(content: Text('Menu sidebar akan dibuka.')),
           );
         },
-        onSearchPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Fitur pencarian belum tersedia.')),
-          );
-        },
       ),
 
       body: SingleChildScrollView(

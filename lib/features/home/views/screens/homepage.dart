@@ -2,18 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../data/services/dummy_data.dart';
-
 import '../../../sidebar/viewmodels/sidebar_controller.dart';
 import '../../../sidebar/views/widgets/sidebar_overlay.dart';
 import '../../../sidebar/sidebar_navigation.dart';
-
 import '../../../room/models/room.dart';
 import '../../../room/views/screens/room_detail.dart';
 import '../../../room/views/screens/room_schedule.dart';
-
 import '../../../inventory/models/inventory_item.dart';
 import '../../../inventory/views/screens/inventory_detail.dart';
-
 import '../widgets/favorite_item_card.dart';
 import '../widgets/favorite_room_card.dart';
 import '../widgets/hero_banner.dart';
@@ -41,14 +37,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _sidebarController.dispose();
     super.dispose();
-  }
-
-  void _showSearchPlaceholder() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Halaman pencarian akan segera hadir.'),
-      ),
-    );
   }
 
   void _handleMenuSelected(int index) {
@@ -137,7 +125,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
       appBar: HomeAppBar(
         onMenuPressed: _sidebarController.openSidebar,
-        onSearchPressed: _showSearchPlaceholder,
       ),
 
       body: Stack(

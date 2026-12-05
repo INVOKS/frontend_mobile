@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fe_mobile/features/sidebar/sidebar.dart';
 import 'package:fe_mobile/main.dart';
 import 'package:fe_mobile/features/home/views/widgets/home_app_bar.dart';
+import 'package:fe_mobile/features/search/views/screens/search_page.dart';
 
 void main() {
   testWidgets('homepage displays both favorite sections', (tester) async {
@@ -25,12 +26,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tapAt(const Offset(780, 30));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(
-      find.text('Halaman pencarian akan segera hadir.'),
-      findsOneWidget,
-    );
+    expect(find.byType(SearchPage), findsOneWidget);
   });
 
   testWidgets('navigates to booking history from sidebar and back to home',

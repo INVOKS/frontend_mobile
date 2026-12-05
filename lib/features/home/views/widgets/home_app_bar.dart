@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../search/views/screens/search_page.dart';
 
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppBar({
     super.key,
     required this.onMenuPressed,
-    required this.onSearchPressed,
+    this.onSearchPressed,
   });
 
   final VoidCallback onMenuPressed;
-  final VoidCallback onSearchPressed;
+  final VoidCallback? onSearchPressed;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -46,7 +47,14 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         IconButton(
           tooltip: 'Cari',
-          onPressed: onSearchPressed,
+          onPressed: onSearchPressed ??
+              () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SearchPage(),
+                  ),
+                );
+              },
           icon: const Icon(Icons.search),
         ),
       ],

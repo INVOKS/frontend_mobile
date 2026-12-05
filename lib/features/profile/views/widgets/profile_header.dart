@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../screens/user_profile.dart';
+import '../../models/user_profile.dart';
 import 'profile_avatar.dart';
 
 /// Bagian header profil: judul "Profil", avatar bulat dengan badge kamera,
