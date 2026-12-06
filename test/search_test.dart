@@ -8,58 +8,48 @@ import 'package:fe_mobile/features/search/models/search_result.dart';
 import 'package:fe_mobile/features/search/repositories/search_repository.dart';
 import 'package:fe_mobile/features/search/viewmodels/search_controller.dart';
 import 'package:fe_mobile/features/search/views/screens/search_page.dart';
+import 'package:fe_mobile/features/search/views/widgets/search_item_card.dart';
+import 'package:fe_mobile/features/search/views/widgets/search_room_card.dart';
 
 void main() {
   group('Search Feature Unit & Widget Tests', () {
-    test('DummySearchRepository filters rooms and inventory by query and type',
+    test('DummySearchRepository returns empty on empty query and filters results',
         () async {
       final repo = DummySearchRepository();
 
-      final allResults = await repo.search(query: '');
-      expect(allResults, isNotEmpty);
+      final initialResults = await repo.search(query: '');
+      expect(initialResults, isEmpty);
 
-      final roomResults = await repo.search(
-        query: 'BNI',
-        filter: SearchFilter.room,
-      );
+      final roomResults = await repo.search(query: 'Ruang B0');
       expect(roomResults, isNotEmpty);
       expect(
         roomResults.every((r) => r.type == SearchResultType.room),
         isTrue,
       );
 
-      final itemResults = await repo.search(
-        query: 'Proyektor',
-        filter: SearchFilter.inventory,
-      );
+      final itemResults = await repo.search(query: 'Proyektor');
       expect(itemResults.length, 1);
       expect(itemResults.first.type, SearchResultType.inventory);
       expect(itemResults.first.title, 'Proyektor');
     });
 
-    test('InvoksSearchController updates results on query and filter changes',
-        () async {
+    test('InvoksSearchController updates results and clears properly', () async {
       final controller = InvoksSearchController();
-      await controller.initialize();
-
-      expect(controller.results, isNotEmpty);
-
-      await controller.updateQuery('Sofa');
-      expect(controller.results.length, 1);
-      expect(controller.results.first.title, 'Sofa');
-
-      await controller.updateFilter(SearchFilter.room);
+      expect(controller.hasQuery, isFalse);
       expect(controller.results, isEmpty);
 
+      await controller.updateQuery('Proyektor');
+      expect(controller.hasQuery, isTrue);
+      expect(controller.results.length, 1);
+      expect(controller.results.first.title, 'Proyektor');
+
       await controller.clearQuery();
-      expect(controller.results, isNotEmpty);
-      expect(
-        controller.results.every((r) => r.type == SearchResultType.room),
-        isTrue,
-      );
+      expect(controller.hasQuery, isFalse);
+      expect(controller.results, isEmpty);
     });
 
-    testWidgets('Tapping search icon on HomeScreen opens SearchPage and navigates',
+    testWidgets(
+        'SearchPage shows initial prompt, item grid result, and opens InventoryDetailScreen',
         (tester) async {
       await tester.pumpWidget(
         const MaterialApp(home: HomeScreen()),
@@ -69,32 +59,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SearchPage), findsOneWidget);
-      expect(find.text('Cari ruangan atau barang...'), findsOneWidget);
+      expect(
+        find.text('Barang/ruangan yang Anda cari\nakan muncul disini'),
+        findsOneWidget,
+      );
 
       await tester.enterText(find.byType(TextField), 'Proyektor');
       await tester.pumpAndSettle();
 
+      expect(find.text('1 hasil'), findsOneWidget);
+      expect(find.byType(SearchItemCard), findsOneWidget);
       expect(find.text('Proyektor'), findsWidgets);
 
-      await tester.tap(find.text('Proyektor').last);
+      await tester.tap(find.byType(SearchItemCard));
       await tester.pumpAndSettle();
 
       expect(find.byType(InventoryDetailScreen), findsOneWidget);
     });
 
-    testWidgets('SearchPage opens RoomDetailScreen when tapping a room result',
+    testWidgets(
+        'SearchPage shows room card results and opens RoomDetailScreen',
         (tester) async {
       await tester.pumpWidget(
         const MaterialApp(home: SearchPage()),
       );
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'BNI');
+      await tester.enterText(find.byType(TextField), 'Ruang B0');
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('BNI • Ruang'), findsWidgets);
+      expect(find.textContaining('hasil'), findsOneWidget);
+      expect(find.byType(SearchRoomCard), findsWidgets);
 
-      await tester.tap(find.textContaining('BNI • Ruang').first);
+      await tester.tap(find.byType(SearchRoomCard).first);
       await tester.pumpAndSettle();
 
       expect(find.byType(RoomDetailScreen), findsOneWidget);

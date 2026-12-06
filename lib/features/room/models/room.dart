@@ -14,4 +14,4 @@ class Room {
   final String imagePath;
 
   String get capacityLabel => 'Kapasitas $capacityMin - $capacityMax orang';
-}
+} 

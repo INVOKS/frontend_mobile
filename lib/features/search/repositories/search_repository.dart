@@ -17,38 +17,11 @@ class DummySearchRepository implements SearchRepository {
     SearchFilter filter = SearchFilter.all,
   }) async {
     final normalizedQuery = query.trim().toLowerCase();
-    final results = <SearchResult>[];
-
-    if (filter == SearchFilter.all || filter == SearchFilter.room) {
-      for (final building in buildingNames) {
-        final floors = roomsByFloor(building);
-        for (final floorEntry in floors.entries) {
-          final floorName = floorEntry.key;
-          for (final room in floorEntry.value) {
-            final fullName = '$building ${room.name}'.toLowerCase();
-            final searchable =
-                '$fullName $floorName ${room.capacityLabel}'.toLowerCase();
-
-            if (normalizedQuery.isEmpty ||
-                searchable.contains(normalizedQuery)) {
-              results.add(
-                SearchResult(
-                  type: SearchResultType.room,
-                  id: room.id,
-                  title: '$building • ${room.name}',
-                  subtitle: '$floorName • ${room.capacityLabel}',
-                  imagePath: room.imagePath,
-                  categoryLabel: 'Ruangan',
-                  room: room,
-                  buildingName: building,
-                  floorName: floorName,
-                ),
-              );
-            }
-          }
-        }
-      }
+    if (normalizedQuery.isEmpty) {
+      return const [];
     }
+
+    final results = <SearchResult>[];
 
     if (filter == SearchFilter.all || filter == SearchFilter.inventory) {
       void collectItems(List<InventoryItem> items, String category) {
@@ -56,8 +29,7 @@ class DummySearchRepository implements SearchRepository {
           final unitCodes = item.units.map((u) => u.code).join(' ');
           final searchable = '${item.name} $category $unitCodes'.toLowerCase();
 
-          if (normalizedQuery.isEmpty ||
-              searchable.contains(normalizedQuery)) {
+          if (searchable.contains(normalizedQuery)) {
             results.add(
               SearchResult(
                 type: SearchResultType.inventory,
@@ -76,6 +48,37 @@ class DummySearchRepository implements SearchRepository {
 
       collectItems(electronicItems, 'Elektronik');
       collectItems(furnitureItems, 'Furnitur');
+    }
+
+    if (filter == SearchFilter.all || filter == SearchFilter.room) {
+      for (final building in buildingNames) {
+        final floors = roomsByFloor(building);
+        for (final floorEntry in floors.entries) {
+          final floorName = floorEntry.key;
+          for (final room in floorEntry.value) {
+            final shortName = room.name.replaceFirst('Ruang ', '');
+            final searchable =
+                '$building ${room.name} $building $shortName $floorName ${room.capacityLabel}'
+                    .toLowerCase();
+
+            if (searchable.contains(normalizedQuery)) {
+              results.add(
+                SearchResult(
+                  type: SearchResultType.room,
+                  id: room.id,
+                  title: room.name,
+                  subtitle: room.capacityLabel,
+                  imagePath: room.imagePath,
+                  categoryLabel: '$building • $floorName',
+                  room: room,
+                  buildingName: building,
+                  floorName: floorName,
+                ),
+              );
+            }
+          }
+        }
+      }
     }
 
     return results;

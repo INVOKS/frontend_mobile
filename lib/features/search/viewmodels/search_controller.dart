@@ -12,9 +12,6 @@ class InvoksSearchController extends ChangeNotifier {
   String _query = '';
   String get query => _query;
 
-  SearchFilter _filter = SearchFilter.all;
-  SearchFilter get filter => _filter;
-
   List<SearchResult> _results = [];
   List<SearchResult> get results => List.unmodifiable(_results);
 
@@ -24,36 +21,36 @@ class InvoksSearchController extends ChangeNotifier {
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
-  Future<void> initialize() async {
-    await _performSearch();
-  }
+  bool get hasQuery => _query.trim().isNotEmpty;
 
   Future<void> updateQuery(String value) async {
     _query = value;
     await _performSearch();
   }
 
-  Future<void> updateFilter(SearchFilter newFilter) async {
-    if (_filter == newFilter) return;
-    _filter = newFilter;
-    await _performSearch();
-  }
-
   Future<void> clearQuery() async {
     _query = '';
-    await _performSearch();
+    _results = [];
+    _errorMessage = null;
+    _isLoading = false;
+    notifyListeners();
   }
 
   Future<void> _performSearch() async {
+    if (!hasQuery) {
+      _results = [];
+      _errorMessage = null;
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _results = await _repository.search(
-        query: _query,
-        filter: _filter,
-      );
+      _results = await _repository.search(query: _query);
     } catch (_) {
       _results = [];
       _errorMessage = 'Gagal memuat data pencarian. Silakan coba lagi.';
