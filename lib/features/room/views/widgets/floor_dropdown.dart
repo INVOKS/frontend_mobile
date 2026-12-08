@@ -13,8 +13,13 @@ class FloorDropdown extends StatelessWidget {
   final List<String> items;
   final ValueChanged<String?> onChanged;
 
+  static const String allFloorsLabel = 'Semua Lantai';
+
   @override
   Widget build(BuildContext context) {
+    final effectiveValue =
+        (value != null && items.contains(value)) ? value : null;
+
     return Align(
       alignment: Alignment.centerRight,
       child: Padding(
@@ -23,9 +28,10 @@ class FloorDropdown extends StatelessWidget {
           width: 140,
           height: 40,
           child: DropdownButtonFormField<String>(
-            initialValue: value,
+            key: ValueKey<String?>(effectiveValue),
+            initialValue: effectiveValue,
             hint: const Text(
-              'Pilih Lantai',
+              allFloorsLabel,
               style: TextStyle(
                 fontSize: 12,
                 color: Color(0xFF555555),
@@ -67,15 +73,24 @@ class FloorDropdown extends StatelessWidget {
                 ),
               ),
             ),
-            items: items.map((item) {
-              return DropdownMenuItem<String>(
-                value: item,
+            items: [
+              const DropdownMenuItem<String>(
+                value: null,
                 child: Text(
-                  item,
+                  allFloorsLabel,
                   overflow: TextOverflow.ellipsis,
                 ),
-              );
-            }).toList(),
+              ),
+              ...items.map((item) {
+                return DropdownMenuItem<String>(
+                  value: item,
+                  child: Text(
+                    item,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                );
+              }),
+            ],
             onChanged: onChanged,
           ),
         ),

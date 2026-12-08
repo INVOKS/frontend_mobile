@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -10,6 +11,7 @@ import 'package:fe_mobile/core/network/api_client.dart';
 import 'package:fe_mobile/features/room/models/room.dart';
 import 'package:fe_mobile/features/room/repositories/room_repository.dart';
 import 'package:fe_mobile/features/room/viewmodels/room_controller.dart';
+import 'package:fe_mobile/features/room/views/widgets/floor_dropdown.dart';
 
 Map<String, dynamic> _sampleRoomJson({
   int id = 12,
@@ -21,13 +23,14 @@ Map<String, dynamic> _sampleRoomJson({
   },
   String? imageUrl = 'https://res.cloudinary.com/demo/room.jpg',
   String? description = 'Ruang kuliah lantai 1',
+  String floor = '1',
 }) =>
     {
       'id': id,
       'buildingId': 3,
       'roomCode': 'DIENG-01',
       'name': 'dieng 01',
-      'floor': '1',
+      'floor': floor,
       'capacityMin': 18,
       'capacityMax': 30,
       'description': description,
@@ -548,6 +551,131 @@ void main() {
       expect(slotStrings.length, 50);
       expect(slotStrings.toSet().length, 50);
       expect(slotStrings.first, '2026-11-01T09:00');
+    });
+  });
+
+  group('RoomListController & FloorDropdown Semua Lantai', () {
+    test('RoomListController filters by floor, restores all floors with null, and resets on building switch',
+        () async {
+      final capturedFloors = <String?>[];
+      final mockClient = MockClient((request) async {
+        if (request.url.path == '/api/buildings') {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'message': 'OK',
+              'data': [
+                {'id': 1, 'name': 'BNI', 'code': 'BNI', 'isActive': true},
+                {'id': 2, 'name': 'KP', 'code': 'KP', 'isActive': true},
+              ],
+            }),
+            200,
+          );
+        }
+
+        final buildingId = int.parse(request.url.queryParameters['buildingId']!);
+        final floor = request.url.queryParameters['floor'];
+        capturedFloors.add(floor);
+
+        final allRooms = buildingId == 1
+            ? [
+                _sampleRoomJson(
+                  id: 1,
+                  floor: 'Basement',
+                  building: {'id': 1, 'name': 'BNI', 'code': 'BNI', 'isActive': true},
+                ),
+                _sampleRoomJson(
+                  id: 2,
+                  floor: '1',
+                  building: {'id': 1, 'name': 'BNI', 'code': 'BNI', 'isActive': true},
+                ),
+              ]
+            : [
+                _sampleRoomJson(
+                  id: 3,
+                  floor: '2',
+                  building: {'id': 2, 'name': 'KP', 'code': 'KP', 'isActive': true},
+                ),
+              ];
+
+        final filtered = floor == null
+            ? allRooms
+            : allRooms.where((r) => r['floor'] == floor).toList();
+
+        return http.Response(
+          jsonEncode({'success': true, 'message': 'OK', 'data': filtered}),
+          200,
+        );
+      });
+
+      final controller = RoomListController(
+        repository: ApiRoomRepository(
+          apiClient: ApiClient(
+            baseUrl: 'http://localhost:5000/api',
+            client: mockClient,
+          ),
+        ),
+      );
+
+      await controller.loadInitial();
+      expect(controller.selectedFloor, isNull);
+      expect(controller.availableFloors, ['Basement', '1']);
+      expect(controller.rooms.length, 2);
+
+      // Pilih lantai spesifik
+      await controller.selectFloor('1');
+      expect(controller.selectedFloor, '1');
+      expect(controller.rooms.length, 1);
+      expect(controller.rooms.first.floor, '1');
+
+      // Kembalikan ke "Semua Lantai" (null)
+      await controller.selectFloor(null);
+      expect(controller.selectedFloor, isNull);
+      expect(controller.rooms.length, 2);
+
+      // Pilih lantai lalu pindah tab gedung -> reset ke null
+      await controller.selectFloor('Basement');
+      expect(controller.selectedFloor, 'Basement');
+      await controller.selectBuilding(2);
+      expect(controller.selectedBuildingId, 2);
+      expect(controller.selectedFloor, isNull);
+      expect(controller.availableFloors, ['2']);
+      expect(capturedFloors.last, isNull);
+    });
+
+    testWidgets('FloorDropdown includes Semua Lantai option and selects null cleanly',
+        (tester) async {
+      String? selected = '1';
+      final changes = <String?>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return FloorDropdown(
+                  value: selected,
+                  items: const ['Basement', '1', '2'],
+                  onChanged: (val) {
+                    changes.add(val);
+                    setState(() => selected = val);
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      // Buka dropdown dan pilih "Semua Lantai"
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      expect(find.text('Semua Lantai'), findsWidgets);
+
+      await tester.tap(find.text('Semua Lantai').last);
+      await tester.pumpAndSettle();
+      expect(changes.last, isNull);
+      expect(selected, isNull);
     });
   });
 }
