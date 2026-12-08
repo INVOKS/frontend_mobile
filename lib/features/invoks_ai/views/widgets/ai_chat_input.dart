@@ -5,11 +5,17 @@ import '../../../../core/theme/app_colors.dart';
 class AiChatInput extends StatefulWidget {
   final ValueChanged<String> onSend;
   final bool enabled;
+  final List<String> suggestions;
+  final ValueChanged<String>? onSuggestionTap;
+  final VoidCallback? onOpenForm;
 
   const AiChatInput({
     super.key,
     required this.onSend,
     this.enabled = true,
+    this.suggestions = const [],
+    this.onSuggestionTap,
+    this.onOpenForm,
   });
 
   @override
@@ -52,8 +58,74 @@ class _AiChatInputState extends State<AiChatInput> {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.suggestions.isNotEmpty && widget.enabled)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: widget.suggestions.map((suggestion) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        label: Text(
+                          suggestion,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        backgroundColor: AppColors.primary.withValues(
+                          alpha: 0.08,
+                        ),
+                        side: BorderSide(
+                          color: AppColors.primary.withValues(alpha: 0.25),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        onPressed: () {
+                          if (widget.onSuggestionTap != null) {
+                            widget.onSuggestionTap!(suggestion);
+                          } else {
+                            widget.onSend(suggestion);
+                          }
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+          if (!widget.enabled && widget.onOpenForm != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: widget.onOpenForm,
+                  icon: const Icon(Icons.tune, size: 16),
+                  label: const Text('Gunakan Form Manual'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: BorderSide(
+                      color: AppColors.primary.withValues(alpha: 0.4),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Row(
+            children: [
           Expanded(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -94,6 +166,8 @@ class _AiChatInputState extends State<AiChatInput> {
               onPressed: widget.enabled ? _handleSend : null,
             ),
           ),
+        ],
+      ),
         ],
       ),
     );

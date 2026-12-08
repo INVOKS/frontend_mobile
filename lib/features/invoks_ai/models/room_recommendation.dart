@@ -12,6 +12,7 @@ class AiRoomRecommendation {
   final String note;
   final String explanation;
   final String explanationSource;
+  final String availabilityStatus;
 
   const AiRoomRecommendation({
     required this.room,
@@ -25,6 +26,7 @@ class AiRoomRecommendation {
     this.note = '',
     this.explanation = '',
     this.explanationSource = 'template',
+    this.availabilityStatus = '',
   });
 
   bool get isTemplateExplanation => explanationSource == 'template';
@@ -55,7 +57,9 @@ class AiRoomRecommendation {
     }
 
     final buildingName = (json['buildingName'] as String?)?.trim() ?? '';
-    final floorName = (json['floorName'] as String?)?.trim() ?? '';
+    final floorName = (json['floorName'] as String?)?.trim() ??
+        (json['floor'] as String?)?.trim() ??
+        '';
     final rawImageUrl = (json['imageUrl'] as String?)?.trim();
     final imageUrl =
         (rawImageUrl != null && rawImageUrl.isNotEmpty) ? rawImageUrl : null;
@@ -89,6 +93,8 @@ class AiRoomRecommendation {
       explanation: (json['explanation'] as String?)?.trim() ?? '',
       explanationSource:
           (json['explanationSource'] as String?)?.trim() ?? 'template',
+      availabilityStatus:
+          (json['availabilityStatus'] as String?)?.trim() ?? '',
     );
   }
 }

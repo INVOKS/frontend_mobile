@@ -8,12 +8,23 @@ import '../../models/room_recommendation.dart';
 class RoomRecommendationCard extends StatelessWidget {
   final List<AiRoomRecommendation> recommendations;
   final VoidCallback onAdjustNeeds;
+  final String? searchSummary;
 
   const RoomRecommendationCard({
     super.key,
     required this.recommendations,
     required this.onAdjustNeeds,
+    this.searchSummary,
   });
+
+  String _formatFloorLabel(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (RegExp(r'^\d+$').hasMatch(trimmed)) {
+      return 'Lantai $trimmed';
+    }
+    return trimmed;
+  }
 
   void _openRoomDetail(BuildContext context, AiRoomRecommendation rec) {
     Navigator.of(context).push(
@@ -46,6 +57,38 @@ class RoomRecommendationCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (searchSummary != null && searchSummary!.trim().isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.07),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.2),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.event_available,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    searchSummary!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ...recommendations.map((rec) {
           return Container(
             margin: const EdgeInsets.symmetric(vertical: 8),
@@ -143,15 +186,56 @@ class RoomRecommendationCard extends StatelessWidget {
                                   ],
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  rec.floorName.trim().isNotEmpty
-                                      ? '${rec.floorName} • ${rec.room.capacityLabel}'
-                                      : rec.room.capacityLabel,
-                                  style: TextStyle(
-                                    color: Colors.grey.shade600,
-                                    fontSize: 13,
-                                  ),
+                                Builder(
+                                  builder: (context) {
+                                    final floorText =
+                                        _formatFloorLabel(rec.floorName);
+                                    return Text(
+                                      floorText.isNotEmpty
+                                          ? '$floorText • ${rec.room.capacityLabel}'
+                                          : rec.room.capacityLabel,
+                                      style: TextStyle(
+                                        color: Colors.grey.shade600,
+                                        fontSize: 13,
+                                      ),
+                                    );
+                                  },
                                 ),
+                                if (rec.availabilityStatus == 'available') ...[
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green.shade50,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: Colors.green.shade200,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.check_circle,
+                                          size: 12,
+                                          color: Colors.green.shade700,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Tersedia untuk jadwal ini',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.green.shade800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

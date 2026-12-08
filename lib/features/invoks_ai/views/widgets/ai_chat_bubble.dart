@@ -5,8 +5,15 @@ import '../../models/ai_message.dart';
 
 class AiChatBubble extends StatelessWidget {
   final AiMessage message;
+  final VoidCallback? onRetry;
+  final VoidCallback? onOpenForm;
 
-  const AiChatBubble({super.key, required this.message});
+  const AiChatBubble({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.onOpenForm,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +153,50 @@ class AiChatBubble extends StatelessWidget {
                       height: 1.45,
                     ),
                   ),
+                  if (message.showRetryAction || message.showFormAction) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        if (message.showRetryAction && onRetry != null)
+                          OutlinedButton.icon(
+                            onPressed: onRetry,
+                            icon: const Icon(Icons.refresh, size: 16),
+                            label: const Text('Coba lagi'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              side: const BorderSide(color: AppColors.primary),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        if (message.showFormAction && onOpenForm != null)
+                          TextButton.icon(
+                            onPressed: onOpenForm,
+                            icon: const Icon(Icons.edit_note, size: 17),
+                            label: const Text('Isi Form Manual'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

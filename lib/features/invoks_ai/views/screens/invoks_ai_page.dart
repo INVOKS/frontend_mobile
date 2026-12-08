@@ -96,6 +96,7 @@ class _InvoksAiPageState extends State<InvoksAiPage> {
 
                   if (message.type == AiMessageType.roomSearchForm) {
                     return RoomSearchForm(
+                      initialRequest: message.initialFormRequest,
                       onSubmit: (req) => _controller.submitSearchRequest(req),
                     );
                   }
@@ -104,17 +105,29 @@ class _InvoksAiPageState extends State<InvoksAiPage> {
                     final recs = (message.data as List<AiRoomRecommendation>?) ?? [];
                     return RoomRecommendationCard(
                       recommendations: recs,
+                      searchSummary: message.searchSummary,
                       onAdjustNeeds: () => _controller.showSearchFormAgain(),
                     );
                   }
 
-                  return AiChatBubble(message: message);
+                  return AiChatBubble(
+                    message: message,
+                    onRetry: message.showRetryAction
+                        ? () => _controller.retryLastTextMessage(message.retryText)
+                        : null,
+                    onOpenForm: message.showFormAction
+                        ? () => _controller.showSearchFormAgain()
+                        : null,
+                  );
                 },
               ),
             ),
 
             AiChatInput(
               enabled: !_controller.isLoading && !_controller.isTextInputDisabled,
+              suggestions: _controller.suggestionChips,
+              onSuggestionTap: (text) => _controller.sendUserMessage(text),
+              onOpenForm: () => _controller.showSearchFormAgain(),
               onSend: (text) => _controller.sendUserMessage(text),
             ),
           ],

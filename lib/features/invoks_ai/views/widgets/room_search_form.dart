@@ -5,8 +5,13 @@ import '../../models/room_search_request.dart';
 
 class RoomSearchForm extends StatefulWidget {
   final ValueChanged<RoomSearchRequest> onSubmit;
+  final RoomSearchRequest? initialRequest;
 
-  const RoomSearchForm({super.key, required this.onSubmit});
+  const RoomSearchForm({
+    super.key,
+    required this.onSubmit,
+    this.initialRequest,
+  });
 
   @override
   State<RoomSearchForm> createState() => _RoomSearchFormState();
@@ -25,6 +30,22 @@ class _RoomSearchFormState extends State<RoomSearchForm> {
 
   bool _needsItems = false;
   String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialRequest;
+    if (initial != null) {
+      if (_activities.contains(initial.activityType)) {
+        _selectedActivity = initial.activityType;
+      }
+      _participantsController.text = initial.participants.toString();
+      _selectedDate = initial.date;
+      _startTime = initial.startTime;
+      _endTime = initial.endTime;
+      _needsItems = initial.needsItems;
+    }
+  }
 
   @override
   void dispose() {

@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fe_mobile/core/network/api_client.dart';
 import 'package:fe_mobile/core/network/api_exception.dart';
 import 'package:fe_mobile/features/invoks_ai/models/ai_message.dart';
+import 'package:fe_mobile/features/invoks_ai/models/room_recommendation.dart';
 import 'package:fe_mobile/features/invoks_ai/models/room_search_request.dart';
 import 'package:fe_mobile/features/invoks_ai/repositories/invoks_ai_repository.dart';
 import 'package:fe_mobile/features/invoks_ai/viewmodels/invoks_ai_controller.dart';
@@ -430,6 +431,270 @@ void main() {
       expect(firstReply, isNot(equals(secondReply)));
       expect(firstReply, isNot(contains('Terima kasih informasinya')));
       expect(secondReply, isNot(contains('Terima kasih informasinya')));
+    });
+
+    test('AiRoomRecommendation parses floor and availabilityStatus defensively',
+        () {
+      final rec = AiRoomRecommendation.fromJson({
+        'rank': 1,
+        'label': 'Paling sesuai',
+        'roomId': 15,
+        'roomCode': 'R-201',
+        'name': 'Ruang Merapi',
+        'buildingName': 'Gedung A',
+        'floor': '2',
+        'availabilityStatus': 'available',
+        'capacityMin': 10,
+        'capacityMax': 30,
+        'facilities': ['Proyektor'],
+        'reasons': ['Kapasitas sesuai'],
+      });
+
+      expect(rec.floorName, '2');
+      expect(rec.availabilityStatus, 'available');
+
+      final recWithoutOptional = AiRoomRecommendation.fromJson({
+        'rank': 2,
+        'roomId': 16,
+        'name': 'Ruang Bromo',
+        'capacityMin': 5,
+        'capacityMax': 15,
+      });
+
+      expect(recWithoutOptional.floorName, '');
+      expect(recWithoutOptional.availabilityStatus, '');
+    });
+
+    test(
+        'InvoksAiController preserves draft on no_match, updates suggestionChips, and retries on ai_unavailable',
+        () async {
+      int callCount = 0;
+      final sentDrafts = <Map<String, dynamic>?>[];
+
+      final mockClient = MockClient((request) async {
+        callCount++;
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        sentDrafts.add(
+          body['draft'] is Map
+              ? Map<String, dynamic>.from(body['draft'] as Map)
+              : null,
+        );
+
+        if (callCount == 1) {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'status': 'need_more_info',
+                'missing': ['startTime', 'endTime'],
+                'message': 'Jam berapa mulai dan selesainya?',
+                'draft': {
+                  'participantCount': 20,
+                  'date': '2026-12-10',
+                  'startTime': null,
+                  'endTime': null,
+                  'activityType': 'rapat',
+                  'facilities': ['Proyektor'],
+                },
+              },
+            }),
+            200,
+          );
+        } else if (callCount == 2) {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'status': 'no_match',
+                'message': 'Tidak ada ruangan yang cocok untuk 200 orang.',
+                'draft': {
+                  'participantCount': 200,
+                  'date': '2026-12-10',
+                  'startTime': '09:00',
+                  'endTime': '11:00',
+                  'activityType': 'rapat',
+                  'facilities': ['Proyektor'],
+                },
+              },
+            }),
+            200,
+          );
+        } else if (callCount == 3) {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'status': 'ai_unavailable',
+                'message': 'Layanan asisten AI sedang tidak tersedia.',
+              },
+            }),
+            200,
+          );
+        }
+
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {
+              'status': 'ok',
+              'understood': {
+                'activityType': 'rapat',
+                'participantCount': 20,
+                'date': '2026-12-10',
+                'startTime': '09:00',
+                'endTime': '11:00',
+                'facilities': ['Proyektor'],
+              },
+              'recommendations': [
+                {
+                  'rank': 1,
+                  'label': 'Paling sesuai',
+                  'roomId': 12,
+                  'roomCode': 'DIENG-01',
+                  'name': 'dieng 01',
+                  'buildingName': 'Gedung Dieng',
+                  'floor': '2',
+                  'availabilityStatus': 'available',
+                  'capacityMin': 10,
+                  'capacityMax': 40,
+                  'facilities': ['Proyektor'],
+                  'reasons': ['Ideal untuk 20 peserta'],
+                },
+              ],
+            },
+          }),
+          200,
+        );
+      });
+
+      final controller = InvoksAiController(
+        repository: ApiInvoksAiRepository(
+          apiClient: ApiClient(
+            client: mockClient,
+            baseUrl: 'http://127.0.0.1:5000/api',
+          ),
+        ),
+      );
+
+      // Initial starter chips should be available
+      expect(controller.suggestionChips, isNotEmpty);
+
+      // Turn 1: need_more_info -> contextual time chips
+      await controller.sendUserMessage('Rapat 20 orang besok');
+      expect(controller.suggestionChips, contains('09:00-11:00'));
+
+      // Turn 2: no_match -> draft must remain preserved
+      await controller.sendUserMessage('jam 09:00-11:00 untuk 200 orang');
+      expect(controller.currentDraft, isNotNull);
+      expect(controller.currentDraft!.participantCount, 200);
+      expect(controller.messages.last.showFormAction, isTrue);
+
+      // Turn 3: ai_unavailable -> retry & form actions shown, draft preserved
+      await controller.sendUserMessage('ubah jadi 20 orang');
+      expect(controller.messages.last.showRetryAction, isTrue);
+      expect(controller.messages.last.showFormAction, isTrue);
+      expect(controller.messages.last.retryText, 'ubah jadi 20 orang');
+      expect(controller.currentDraft!.participantCount, 200);
+
+      // Retry last text message -> sends same text with preserved draft
+      final msgCountBeforeRetry = controller.messages.length;
+      await controller.retryLastTextMessage();
+      expect(sentDrafts.last?['participantCount'], 200);
+      expect(controller.messages.length, msgCountBeforeRetry + 2);
+      expect(
+        controller.messages.last.type,
+        AiMessageType.roomRecommendationResult,
+      );
+      expect(controller.messages.last.searchSummary, isNotNull);
+      expect(controller.currentDraft, isNull);
+
+      controller.showSearchFormAgain();
+      expect(controller.messages.last.initialFormRequest?.participants, 20);
+    });
+
+    testWidgets(
+        'InvoksAiPage shows manual form shortcut on 429 and prefills form on Sesuaikan kebutuhan',
+        (tester) async {
+      int callCount = 0;
+      final mockClient = MockClient((request) async {
+        callCount++;
+        if (callCount == 1) {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'status': 'ok',
+                'understood': {
+                  'activityType': 'seminar',
+                  'participantCount': 35,
+                  'date': '2026-12-15',
+                  'startTime': '09:00',
+                  'endTime': '11:00',
+                  'facilities': ['Proyektor'],
+                },
+                'recommendations': [
+                  {
+                    'rank': 1,
+                    'label': 'Paling sesuai',
+                    'roomId': 20,
+                    'roomCode': 'AULA-1',
+                    'name': 'Aula Utama',
+                    'buildingName': 'Gedung B',
+                    'floor': '3',
+                    'availabilityStatus': 'available',
+                    'capacityMin': 20,
+                    'capacityMax': 60,
+                    'facilities': ['Proyektor'],
+                    'reasons': ['Kapasitas cocok'],
+                  },
+                ],
+              },
+            }),
+            200,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'success': false,
+            'message': 'Batas penggunaan asisten hari ini sudah tercapai.',
+          }),
+          429,
+        );
+      });
+
+      final controller = InvoksAiController(
+        repository: ApiInvoksAiRepository(
+          apiClient: ApiClient(
+            client: mockClient,
+            baseUrl: 'http://127.0.0.1:5000/api',
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: InvoksAiPage(controller: controller),
+        ),
+      );
+
+      // Tap first starter chip
+      final firstChip = controller.suggestionChips.first;
+      await tester.tap(find.text(firstChip));
+      await tester.pumpAndSettle();
+
+      // Recommendation card renders floor & availability badge
+      expect(find.textContaining('Lantai 3'), findsOneWidget);
+      expect(find.text('Tersedia untuk jadwal ini'), findsOneWidget);
+
+      // Tap Sesuaikan kebutuhan -> opens RoomSearchForm prefilled with 35
+      await tester.tap(find.text('Sesuaikan kebutuhan'));
+      await tester.pumpAndSettle();
+      expect(find.text('35'), findsOneWidget);
+
+      // Trigger 429 rate limit
+      await controller.sendUserMessage('Cari lagi');
+      await tester.pumpAndSettle();
+      expect(find.text('Gunakan Form Manual'), findsOneWidget);
     });
   });
 }

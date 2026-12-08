@@ -49,6 +49,44 @@ class AiDraftState {
   }
 }
 
+class AiUnderstoodParameters {
+  final int? participantCount;
+  final String? date;
+  final String? startTime;
+  final String? endTime;
+  final String? activityType;
+  final List<String> facilities;
+
+  const AiUnderstoodParameters({
+    this.participantCount,
+    this.date,
+    this.startTime,
+    this.endTime,
+    this.activityType,
+    this.facilities = const [],
+  });
+
+  factory AiUnderstoodParameters.fromJson(Map<String, dynamic> json) {
+    final rawFacilities = json['facilities'];
+    final facilities = <String>[];
+    if (rawFacilities is List) {
+      for (final f in rawFacilities) {
+        final s = f?.toString().trim() ?? '';
+        if (s.isNotEmpty) facilities.add(s);
+      }
+    }
+
+    return AiUnderstoodParameters(
+      participantCount: (json['participantCount'] as num?)?.toInt(),
+      date: (json['date'] as String?)?.trim(),
+      startTime: (json['startTime'] as String?)?.trim(),
+      endTime: (json['endTime'] as String?)?.trim(),
+      activityType: (json['activityType'] as String?)?.trim(),
+      facilities: facilities,
+    );
+  }
+}
+
 class AiChatResponse {
   final String status;
   final List<String> slots;
@@ -56,6 +94,7 @@ class AiChatResponse {
   final String? message;
   final List<String> missing;
   final AiDraftState? draft;
+  final AiUnderstoodParameters? understood;
 
   const AiChatResponse({
     required this.status,
@@ -64,6 +103,7 @@ class AiChatResponse {
     this.message,
     this.missing = const [],
     this.draft,
+    this.understood,
   });
 
   factory AiChatResponse.fromJson(Map<String, dynamic> json) {
@@ -102,6 +142,11 @@ class AiChatResponse {
         ? AiDraftState.fromJson(rawDraft)
         : null;
 
+    final rawUnderstood = json['understood'];
+    final understood = rawUnderstood is Map<String, dynamic>
+        ? AiUnderstoodParameters.fromJson(rawUnderstood)
+        : null;
+
     return AiChatResponse(
       status: status,
       slots: slots,
@@ -109,6 +154,7 @@ class AiChatResponse {
       message: (json['message'] as String?)?.trim(),
       missing: missing,
       draft: draft,
+      understood: understood,
     );
   }
 }
