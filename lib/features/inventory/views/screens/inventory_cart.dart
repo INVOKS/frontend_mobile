@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../home/views/widgets/home_app_bar.dart';
-import '../../../sidebar/views/widgets/sidebar.dart';
+import '../../../sidebar/sidebar.dart';
 import '../../viewmodels/inventory_cart_controller.dart';
 import 'inventory_booking_form.dart';
 import 'inventory_schedule.dart';

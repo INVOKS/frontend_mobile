@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../home/views/widgets/home_app_bar.dart';
-import '../../../sidebar/views/widgets/sidebar.dart';
+import '../../../sidebar/sidebar.dart';
 import '../../models/inventory_item.dart';
 import '../../viewmodels/inventory_cart_controller.dart';
 import '../../viewmodels/inventory_controller.dart';

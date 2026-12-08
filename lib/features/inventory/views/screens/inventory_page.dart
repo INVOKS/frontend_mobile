@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../home/views/widgets/home_app_bar.dart';
-import '../../../sidebar/views/widgets/sidebar.dart';
+import '../../../sidebar/sidebar.dart';
 import '../../models/inventory_item.dart';
 import '../../viewmodels/inventory_controller.dart';
 import 'inventory_detail.dart';
