@@ -696,5 +696,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Gunakan Form Manual'), findsOneWidget);
     });
+
+    test('InvoksAiController includes Hari lusa in starter and date chips',
+        () async {
+      String? sentText;
+      final mockClient = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        sentText = body['text'] as String?;
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {
+              'status': 'need_more_info',
+              'missing': ['date', 'startTime', 'endTime'],
+              'message': 'Untuk tanggal berapa ruangannya dibutuhkan?',
+              'draft': {
+                'participantCount': 15,
+                'date': null,
+                'startTime': null,
+                'endTime': null,
+                'activityType': 'rapat',
+                'facilities': [],
+              },
+            },
+          }),
+          200,
+        );
+      });
+
+      final controller = InvoksAiController(
+        repository: ApiInvoksAiRepository(
+          apiClient: ApiClient(
+            client: mockClient,
+            baseUrl: 'http://127.0.0.1:5000/api',
+          ),
+        ),
+      );
+
+      expect(
+        controller.suggestionChips.any((c) => c.toLowerCase().contains('lusa')),
+        isTrue,
+      );
+
+      await controller.sendUserMessage('Rapat 15 orang');
+      expect(
+        controller.suggestionChips,
+        containsAll(['Hari ini', 'Besok', 'Hari lusa']),
+      );
+
+      await controller.sendUserMessage('Hari lusa');
+      expect(sentText, 'Hari lusa');
+    });
   });
 }

@@ -43,8 +43,6 @@ class _AiChatInputState extends State<AiChatInput> {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
         top: 10,
         bottom: MediaQuery.of(context).padding.bottom + 10,
       ),
@@ -67,13 +65,21 @@ class _AiChatInputState extends State<AiChatInput> {
               padding: const EdgeInsets.only(bottom: 10),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
-                  children: widget.suggestions.map((suggestion) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ActionChip(
+                  children: [
+                    for (int i = 0; i < widget.suggestions.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      ActionChip(
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
                         label: Text(
-                          suggestion,
+                          widget.suggestions[i],
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.primary,
@@ -90,6 +96,7 @@ class _AiChatInputState extends State<AiChatInput> {
                           borderRadius: BorderRadius.circular(18),
                         ),
                         onPressed: () {
+                          final suggestion = widget.suggestions[i];
                           if (widget.onSuggestionTap != null) {
                             widget.onSuggestionTap!(suggestion);
                           } else {
@@ -97,14 +104,14 @@ class _AiChatInputState extends State<AiChatInput> {
                           }
                         },
                       ),
-                    );
-                  }).toList(),
+                    ],
+                  ],
                 ),
               ),
             ),
           if (!widget.enabled && widget.onOpenForm != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
@@ -124,8 +131,10 @@ class _AiChatInputState extends State<AiChatInput> {
                 ),
               ),
             ),
-          Row(
-            children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
           Expanded(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -168,6 +177,7 @@ class _AiChatInputState extends State<AiChatInput> {
           ),
         ],
       ),
+          ),
         ],
       ),
     );
