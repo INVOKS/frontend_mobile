@@ -55,8 +55,6 @@ Map<String, dynamic> _sampleFavItemJson({
       'id': id,
       'categoryId': 2,
       'name': name,
-      'description': 'Kursi',
-      'specifications': {'bahan': 'besi'},
       'imageUrl': imageUrl,
       'isActive': true,
       'category': {'id': 2, 'name': 'Furnitur', 'slug': 'furnitur'},

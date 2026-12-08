@@ -69,32 +69,6 @@ class InventoryDetailCard extends StatelessWidget {
           if (item.category != null && item.category!.name.isNotEmpty)
             _infoRow('Kategori', item.category!.name),
 
-          if (item.description != null && item.description!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            const Text(
-              'Deskripsi',
-              style: TextStyle(color: Colors.black54, fontSize: 13),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              item.description!,
-              style: const TextStyle(fontSize: 13, color: Colors.black87),
-            ),
-            const SizedBox(height: 10),
-          ],
-
-          if (item.specifications != null &&
-              item.specifications!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            const Text(
-              'Spesifikasi',
-              style: TextStyle(color: Colors.black54, fontSize: 13),
-            ),
-            const SizedBox(height: 6),
-            for (final entry in item.specifications!.entries)
-              _infoRow(entry.key, '${entry.value ?? '-'}'),
-          ],
-
           const SizedBox(height: 22),
 
           const Text(

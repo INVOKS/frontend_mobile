@@ -75,8 +75,6 @@ class InventoryItem {
     this.units = const [],
     this.numericId = 0,
     this.categoryId = 0,
-    this.description,
-    this.specifications,
     this.imageUrl,
     this.isActive = true,
     this.category,
@@ -89,8 +87,6 @@ class InventoryItem {
   final int numericId;
   final int categoryId;
   final String name;
-  final String? description;
-  final Map<String, dynamic>? specifications;
   final String imagePath;
   final String? imageUrl;
   final bool isActive;
@@ -120,13 +116,7 @@ class InventoryItem {
 
   factory InventoryItem.fromJson(Map<String, dynamic> json) {
     final numericId = (json['id'] as num?)?.toInt() ?? 0;
-    final rawDesc = (json['description'] as String?)?.trim();
     final rawImageUrl = (json['imageUrl'] as String?)?.trim();
-
-    Map<String, dynamic>? specs;
-    if (json['specifications'] is Map) {
-      specs = Map<String, dynamic>.from(json['specifications'] as Map);
-    }
 
     ItemCategory? category;
     if (json['category'] is Map<String, dynamic>) {
@@ -149,8 +139,6 @@ class InventoryItem {
       numericId: numericId,
       categoryId: (json['categoryId'] as num?)?.toInt() ?? 0,
       name: (json['name'] as String?)?.trim() ?? '',
-      description: (rawDesc != null && rawDesc.isNotEmpty) ? rawDesc : null,
-      specifications: specs,
       imageUrl: (rawImageUrl != null && rawImageUrl.isNotEmpty)
           ? rawImageUrl
           : null,

@@ -63,8 +63,6 @@ Map<String, dynamic> _sampleItemJson({
       'id': 16,
       'categoryId': 2,
       'name': 'Kursi Lipat',
-      'description': 'Kursi lipat acara',
-      'specifications': {'bahan': 'besi'},
       'imageUrl': imageUrl,
       'isActive': true,
       'category': category,

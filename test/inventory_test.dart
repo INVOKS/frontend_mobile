@@ -20,18 +20,12 @@ Map<String, dynamic> _sampleItemJson({
     'slug': 'furnitur',
   },
   String? imageUrl = 'https://res.cloudinary.com/demo/kursi.png',
-  Map<String, dynamic>? specifications = const {
-    'bahan': 'besi',
-    'warna': 'hitam',
-  },
   bool withUnits = true,
 }) =>
     {
       'id': id,
       'categoryId': 2,
       'name': 'Kursi Lipat',
-      'description': 'Kursi lipat aula',
-      'specifications': specifications,
       'imageUrl': imageUrl,
       'isActive': true,
       'category': category,
@@ -113,7 +107,6 @@ void main() {
       expect(full.categoryId, 2);
       expect(full.name, 'Kursi Lipat');
       expect(full.category?.name, 'Furnitur');
-      expect(full.specifications?['bahan'], 'besi');
       expect(full.totalUnits, 3);
       expect(full.availableUnits, 2);
       expect(full.units.length, 2);
@@ -126,14 +119,20 @@ void main() {
         _sampleItemJson(
           category: null,
           imageUrl: null,
-          specifications: null,
           withUnits: false,
         ),
       );
       expect(nullable.category, isNull);
       expect(nullable.imageUrl, isNull);
-      expect(nullable.specifications, isNull);
       expect(nullable.units, isEmpty);
+
+      // Mengabaikan field lama (description/specifications) secara defensif tanpa error
+      final legacy = InventoryItem.fromJson({
+        ..._sampleItemJson(withUnits: false),
+        'description': 'Deskripsi lama',
+        'specifications': {'bahan': 'besi'},
+      });
+      expect(legacy.name, 'Kursi Lipat');
     });
 
     test('ItemUnitAvailabilityDay & Month parse backend shapes and hours', () {
