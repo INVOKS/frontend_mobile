@@ -18,6 +18,8 @@ import 'package:fe_mobile/features/search/viewmodels/search_controller.dart';
 import 'package:fe_mobile/features/search/views/screens/search_page.dart';
 import 'package:fe_mobile/features/search/views/widgets/search_result_tile.dart';
 
+import 'fixtures/dummy_repositories.dart';
+
 Map<String, dynamic> _sampleRoomJson({
   Map<String, dynamic>? building = const {
     'id': 3,

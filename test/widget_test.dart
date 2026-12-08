@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fe_mobile/features/booking_history/repositories/booking_history_repository.dart';
 import 'package:fe_mobile/features/booking_history/viewmodels/booking_history_controller.dart';
 import 'package:fe_mobile/features/booking_history/views/screens/booking_history_detail.dart';
 import 'package:fe_mobile/features/home/models/home_favorites.dart';
 import 'package:fe_mobile/features/home/repositories/home_repository.dart';
 import 'package:fe_mobile/features/home/viewmodels/home_controller.dart';
 import 'package:fe_mobile/features/inventory/models/inventory_item.dart';
-import 'package:fe_mobile/features/inventory/repositories/inventory_repository.dart';
 import 'package:fe_mobile/features/inventory/viewmodels/inventory_controller.dart';
 import 'package:fe_mobile/features/inventory/views/screens/inventory_detail.dart';
 import 'package:fe_mobile/features/sidebar/sidebar.dart';
@@ -19,6 +17,8 @@ import 'package:fe_mobile/features/home/views/widgets/floating_ai_button.dart';
 import 'package:fe_mobile/features/home/views/widgets/home_app_bar.dart';
 import 'package:fe_mobile/features/notification/viewmodels/notification_controller.dart';
 import 'package:fe_mobile/features/search/views/screens/search_page.dart';
+
+import 'fixtures/dummy_repositories.dart';
 
 void main() {
   setUp(() {

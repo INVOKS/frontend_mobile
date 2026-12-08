@@ -352,41 +352,6 @@ class ProfileController extends ChangeNotifier {
     }
   }
 
-  Future<bool> changePassword({
-    required String currentPassword,
-    required String newPassword,
-    required String confirmPassword,
-  }) async {
-    if (isSubmitting) return false;
-
-    _actionState = ProfileActionState.loading;
-    _errorMessage = null;
-    _fieldErrors = const {};
-    _safeNotify();
-
-    try {
-      await _repository.changePassword(
-        currentPassword: currentPassword,
-        newPassword: newPassword,
-        confirmPassword: confirmPassword,
-      );
-      if (_disposed) return true;
-      _actionState = ProfileActionState.success;
-      _safeNotify();
-      return true;
-    } on ApiException catch (e) {
-      if (_disposed) return false;
-      _applyApiError(e);
-      return false;
-    } catch (_) {
-      if (_disposed) return false;
-      _errorMessage = 'Gagal mengubah kata sandi. Silakan coba lagi.';
-      _actionState = ProfileActionState.error;
-      _safeNotify();
-      return false;
-    }
-  }
-
   void _applyApiError(ApiException e) {
     final mapped = <String, String>{};
     if (e.errors != null) {

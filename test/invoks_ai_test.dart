@@ -16,6 +16,8 @@ import 'package:fe_mobile/features/invoks_ai/views/screens/invoks_ai_page.dart';
 import 'package:fe_mobile/features/home/views/screens/homepage.dart';
 import 'package:fe_mobile/features/home/views/widgets/floating_ai_button.dart';
 
+import 'fixtures/dummy_repositories.dart';
+
 void main() {
   group('INVOKS AI Unit & Widget Tests', () {
     test('InvoksAiRepository returns filtered and sorted recommendations', () async {

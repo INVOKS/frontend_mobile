@@ -22,6 +22,8 @@ import 'package:fe_mobile/features/profile/viewmodels/profile_controller.dart';
 import 'package:fe_mobile/features/profile/views/screens/profile_page.dart';
 import 'package:fe_mobile/main.dart';
 
+import 'fixtures/dummy_repositories.dart';
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});

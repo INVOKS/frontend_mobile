@@ -1,20 +1,6 @@
-
-import '../../features/booking_history/models/booking_history.dart';
-
-// =======================================
-// DUMMY DATA RIWAYAT PEMINJAMAN RUANGAN
-// =======================================
-//
-// Status booking mengikuti desain Figma:
-// upcoming  = Mendatang (header kuning)
-// completed = Selesai (header abu-abu)
-//
-// Data ini hanya untuk keperluan pengujian UI.
+import 'package:fe_mobile/features/booking_history/models/booking_history.dart';
 
 final List<BookingHistory> roomBookingHistoryDummy = [
-  // =====================================
-  // BOOKING #001 - MENDATANG
-  // =====================================
   BookingHistory(
     bookingId: '#001',
     startDate: DateTime(2026, 10, 15),
@@ -28,10 +14,6 @@ final List<BookingHistory> roomBookingHistoryDummy = [
     activityName: 'Seminar AI Beyond Limits',
     status: BookingStatus.upcoming,
   ),
-
-  // =====================================
-  // BOOKING #002 - SELESAI
-  // =====================================
   BookingHistory(
     bookingId: '#002',
     startDate: DateTime(2026, 10, 15),
@@ -45,10 +27,6 @@ final List<BookingHistory> roomBookingHistoryDummy = [
     activityName: 'Rapat TI Charity',
     status: BookingStatus.completed,
   ),
-
-  // =====================================
-  // BOOKING #003 - MENDATANG
-  // =====================================
   BookingHistory(
     bookingId: '#003',
     startDate: DateTime(2026, 10, 20),
@@ -62,10 +40,6 @@ final List<BookingHistory> roomBookingHistoryDummy = [
     activityName: 'Technical meeting',
     status: BookingStatus.upcoming,
   ),
-
-  // =====================================
-  // BOOKING #004 - SELESAI
-  // =====================================
   BookingHistory(
     bookingId: '#004',
     startDate: DateTime(2026, 10, 16),

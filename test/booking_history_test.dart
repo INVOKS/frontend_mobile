@@ -17,6 +17,8 @@ import 'package:fe_mobile/features/booking_history/views/widgets/booking_card.da
 import 'package:fe_mobile/features/booking_history/views/widgets/booking_filter_dropdown.dart';
 import 'package:fe_mobile/features/booking_history/views/widgets/item_booking_card.dart';
 
+import 'fixtures/dummy_repositories.dart';
+
 Map<String, dynamic> _sampleRoomBookingJson({
   int id = 10,
   String bookingCode = 'RB-20261208-ABCD',

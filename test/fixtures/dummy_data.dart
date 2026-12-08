@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-import '../../core/constants/app_assets.dart';
-import '../../features/inventory/models/inventory_item.dart';
-import '../../features/room/models/room.dart';
-import '../../features/profile/models/user_profile.dart';
+import 'package:fe_mobile/features/inventory/models/inventory_item.dart';
+import 'package:fe_mobile/features/profile/models/user_profile.dart';
+import 'package:fe_mobile/features/room/models/room.dart';
 
 const topFavoriteRooms = <Room>[
   Room(
@@ -11,44 +10,43 @@ const topFavoriteRooms = <Room>[
     name: 'Ruang 304',
     capacityMin: 80,
     capacityMax: 100,
-    imagePath: AppAssets.room304,
+    imagePath: '',
   ),
   Room(
     id: 'room-502',
     name: 'Ruang 502',
     capacityMin: 60,
     capacityMax: 80,
-    imagePath: AppAssets.room502,
+    imagePath: '',
   ),
   Room(
     id: 'room-501',
     name: 'Ruang 501',
     capacityMin: 50,
     capacityMax: 150,
-    imagePath: AppAssets.room501,
+    imagePath: '',
   ),
 ];
 
 const topFavoriteItems = <InventoryItem>[
-  InventoryItem(id: 'item-hdmi', name: 'Kabel HDMI', imagePath: AppAssets.hdmi),
+  InventoryItem(id: 'item-hdmi', name: 'Kabel HDMI', imagePath: ''),
   InventoryItem(
     id: 'item-sound-system',
     name: 'Sound system',
-    imagePath: AppAssets.soundSystem,
+    imagePath: '',
   ),
   InventoryItem(
     id: 'item-wireless-mic',
     name: 'Mic wireless',
-    imagePath: AppAssets.wirelessMic,
+    imagePath: '',
   ),
 ];
 
-// Single Source of Truth profil pengguna aktif
 final userProfileNotifier = ValueNotifier<UserProfile>(
   UserProfile(
     name: 'Muhammad Syafiq',
     email: 'syafiq@student.ub.ac.id',
-    avatarPath: 'assets/images/profile/kimanveteran.png',
+    avatarPath: '',
     gender: 'Laki Laki',
     birthDate: DateTime(2003, 5, 20),
     major: 'Teknologi Informasi',
@@ -57,12 +55,8 @@ final userProfileNotifier = ValueNotifier<UserProfile>(
   ),
 );
 
-// Daftar gedung dan data ruangan per lantai
-
-// Daftar gedung
 const buildingNames = <String>['BNI', 'Dieng', 'KP'];
 
-// Helper untuk membuat daftar ruangan secara konsisten.
 List<Room> _createRooms({
   required String buildingCode,
   required List<String> roomNumbers,
@@ -77,20 +71,12 @@ List<Room> _createRooms({
       name: number == 'Sidang' ? 'Ruang Sidang' : 'Ruang $number',
       capacityMin: capacityMin,
       capacityMax: capacityMax,
-      imagePath: [
-        AppAssets.room304,
-        AppAssets.room502,
-        AppAssets.room501,
-      ][index % 3],
+      imagePath: '',
     );
   });
 }
 
-// Seluruh data ruangan berdasarkan gedung dan lantai.
 final Map<String, Map<String, List<Room>>> _buildingRooms = {
-  // =====================================================
-  // GEDUNG BNI
-  // =====================================================
   'BNI': {
     'Basement': _createRooms(
       buildingCode: 'bni',
@@ -117,10 +103,6 @@ final Map<String, Map<String, List<Room>>> _buildingRooms = {
       capacityMax: 30,
     ),
   },
-
-  // =====================================================
-  // GEDUNG DIENG
-  // =====================================================
   'Dieng': {
     'Lantai 1': _createRooms(
       buildingCode: 'dieng',
@@ -165,10 +147,6 @@ final Map<String, Map<String, List<Room>>> _buildingRooms = {
       capacityMax: 30,
     ),
   },
-
-  // =====================================================
-  // GEDUNG KP
-  // =====================================================
   'KP': {
     'Lantai 2': _createRooms(
       buildingCode: 'kp',
@@ -191,7 +169,6 @@ final Map<String, Map<String, List<Room>>> _buildingRooms = {
   },
 };
 
-// Mengambil seluruh data ruangan berdasarkan gedung.
 Map<String, List<Room>> roomsByFloor(String buildingName) {
   final match = _buildingRooms.entries.firstWhere(
     (entry) => entry.key.toLowerCase() == buildingName.toLowerCase(),

@@ -1,7 +1,5 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../data/repositories/booking_history_dummy.dart';
-import '../../../data/repositories/item_booking_history_dummy.dart';
 import '../models/booking_history.dart';
 import '../models/item_booking_history.dart';
 
@@ -93,90 +91,5 @@ class ApiBookingHistoryRepository implements BookingHistoryRepository {
       throw const ApiException('Response pembatalan barang tidak valid.');
     }
     return ItemBookingHistory.fromJson(data);
-  }
-}
-
-class DummyBookingHistoryRepository implements BookingHistoryRepository {
-  final List<BookingHistory> _rooms = List<BookingHistory>.from(
-    roomBookingHistoryDummy,
-  );
-  final List<ItemBookingHistory> _items = List<ItemBookingHistory>.from(
-    itemBookingHistoryDummy,
-  );
-
-  @override
-  Future<List<BookingHistory>> fetchRoomBookings() async {
-    return List<BookingHistory>.unmodifiable(_rooms);
-  }
-
-  @override
-  Future<BookingHistory> fetchRoomBookingById(int id) async {
-    final found = _rooms.where((b) => b.id == id);
-    if (found.isNotEmpty) return found.first;
-    throw const ApiException('Riwayat ruangan tidak ditemukan.', statusCode: 404);
-  }
-
-  @override
-  Future<BookingHistory> cancelRoomBooking(int id) async {
-    final idx = _rooms.indexWhere((b) => b.id == id);
-    if (idx < 0) {
-      throw const ApiException('Peminjaman ruangan tidak ditemukan', statusCode: 404);
-    }
-    if (_rooms[idx].isCancelled) {
-      throw const ApiException('Peminjaman ruangan sudah dibatalkan', statusCode: 400);
-    }
-    final updated = _rooms[idx].copyWith(
-      status: BookingStatus.completed,
-      rawStatus: 'cancelled',
-      timeStatus: 'cancelled',
-      slots: const [],
-      mergedSchedules: const [],
-    );
-    _rooms[idx] = updated;
-    return updated;
-  }
-
-  @override
-  Future<List<ItemBookingHistory>> fetchItemBorrowings() async {
-    return List<ItemBookingHistory>.unmodifiable(_items);
-  }
-
-  @override
-  Future<ItemBookingHistory> fetchItemBorrowingById(int id) async {
-    final found = _items.where((b) => b.id == id);
-    if (found.isNotEmpty) return found.first;
-    throw const ApiException('Riwayat barang tidak ditemukan.', statusCode: 404);
-  }
-
-  @override
-  Future<ItemBookingHistory> cancelItemBorrowing(int id) async {
-    final idx = _items.indexWhere((b) => b.id == id);
-    if (idx < 0) {
-      throw const ApiException('Peminjaman barang tidak ditemukan', statusCode: 404);
-    }
-    if (_items[idx].isCancelled) {
-      throw const ApiException('Peminjaman barang sudah dibatalkan', statusCode: 400);
-    }
-    final updatedUnits = _items[idx]
-        .items
-        .map(
-          (u) => u.copyWith(
-            headerStatus: 'cancelled',
-            isOverdue: false,
-            slots: const [],
-            mergedSchedules: const [],
-          ),
-        )
-        .toList();
-    final updated = _items[idx].copyWith(
-      status: BookingStatus.completed,
-      rawStatus: 'cancelled',
-      timeStatus: 'cancelled',
-      hasOverdueUnits: false,
-      items: updatedUnits,
-      mergedSchedules: const [],
-    );
-    _items[idx] = updated;
-    return updated;
   }
 }

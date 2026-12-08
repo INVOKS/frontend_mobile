@@ -27,8 +27,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
-    - assets/images/rooms/
-    - assets/images/items/
-    - assets/images/vokasi.jpg
+    - assets/images/logo-invoks.png
     - assets/images/logoinvoks.png
+    - assets/images/vokasi.jpg

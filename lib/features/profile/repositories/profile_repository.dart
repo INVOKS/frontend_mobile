@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/token_storage.dart';
-import '../../../data/services/dummy_data.dart' as dummy;
 import '../models/user_profile.dart';
 
 abstract class ProfileRepository {
@@ -15,12 +14,6 @@ abstract class ProfileRepository {
     required String filename,
     required List<int> bytes,
     String? mimeType,
-  });
-
-  Future<void> changePassword({
-    required String currentPassword,
-    required String newPassword,
-    required String confirmPassword,
   });
 }
 
@@ -89,53 +82,4 @@ class ApiProfileRepository implements ProfileRepository {
     await _tokenStorage.saveUser(profile.toAuthUser());
     return profile;
   }
-
-  @override
-  Future<void> changePassword({
-    required String currentPassword,
-    required String newPassword,
-    required String confirmPassword,
-  }) async {
-    await _apiClient.patch(
-      '/profile/password',
-      treatUnauthorizedAsSessionExpired: false,
-      body: {
-        'currentPassword': currentPassword,
-        'newPassword': newPassword,
-        'confirmPassword': confirmPassword,
-      },
-    );
-  }
-}
-
-class DummyProfileRepository implements ProfileRepository {
-  @override
-  Future<UserProfile> fetchProfile() async {
-    return dummy.userProfileNotifier.value;
-  }
-
-  @override
-  Future<UserProfile> updateProfile(Map<String, dynamic> changedFields) async {
-    final current = dummy.userProfileNotifier.value;
-    return current.copyWith(
-      name: changedFields['fullName'] as String?,
-      phone: changedFields['phone'] as String?,
-    );
-  }
-
-  @override
-  Future<UserProfile> uploadAvatar({
-    required String filename,
-    required List<int> bytes,
-    String? mimeType,
-  }) async {
-    return dummy.userProfileNotifier.value;
-  }
-
-  @override
-  Future<void> changePassword({
-    required String currentPassword,
-    required String newPassword,
-    required String confirmPassword,
-  }) async {}
 }

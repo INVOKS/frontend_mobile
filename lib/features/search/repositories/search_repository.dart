@@ -1,8 +1,5 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../data/repositories/inventory_dummy.dart';
-import '../../../data/services/dummy_data.dart';
-import '../../inventory/models/inventory_item.dart';
 import '../models/search_result.dart';
 
 class SearchOutcome {
@@ -130,80 +127,5 @@ class ApiSearchRepository implements SearchRepository {
   String _extractMessage(Object err) {
     if (err is ApiException) return err.message;
     return 'Gagal memuat sebagian hasil.';
-  }
-}
-
-class DummySearchRepository implements SearchRepository {
-  @override
-  Future<SearchOutcome> search({
-    required String query,
-    SearchFilter filter = SearchFilter.all,
-  }) async {
-    final normalizedQuery = query.trim().toLowerCase();
-    final rooms = <SearchResult>[];
-    final items = <SearchResult>[];
-
-    if (filter == SearchFilter.all || filter == SearchFilter.room) {
-      for (final building in buildingNames) {
-        final floors = roomsByFloor(building);
-        for (final floorEntry in floors.entries) {
-          final floorName = floorEntry.key;
-          for (final room in floorEntry.value) {
-            final fullName = '$building ${room.name}'.toLowerCase();
-            final searchable =
-                '$fullName $floorName ${room.capacityLabel}'.toLowerCase();
-
-            if (normalizedQuery.isEmpty ||
-                searchable.contains(normalizedQuery)) {
-              rooms.add(
-                SearchResult(
-                  type: SearchResultType.room,
-                  id: int.tryParse(room.id) ?? room.id.hashCode,
-                  title: '$building • ${room.name}',
-                  subtitle: '$floorName • ${room.capacityLabel}',
-                  imagePath: room.imagePath,
-                  categoryLabel: 'Ruangan',
-                  room: room,
-                  buildingName: building,
-                  floorName: floorName,
-                ),
-              );
-            }
-          }
-        }
-      }
-    }
-
-    if (filter == SearchFilter.all || filter == SearchFilter.inventory) {
-      void collectItems(List<InventoryItem> source, String category) {
-        for (final item in source) {
-          final unitCodes = item.units.map((u) => u.code).join(' ');
-          final searchable = '${item.name} $category $unitCodes'.toLowerCase();
-
-          if (normalizedQuery.isEmpty ||
-              searchable.contains(normalizedQuery)) {
-            items.add(
-              SearchResult(
-                type: SearchResultType.item,
-                id: int.tryParse(item.id) ?? item.id.hashCode,
-                title: item.name,
-                subtitle:
-                    '$category • ${item.availableUnits}/${item.totalUnits} unit tersedia',
-                imagePath: item.imagePath,
-                categoryLabel: category,
-                availableUnits: item.availableUnits,
-                totalUnits: item.totalUnits,
-                inventoryItem: item,
-              ),
-            );
-          }
-        }
-      }
-
-      collectItems(electronicItems, 'Elektronik');
-      collectItems(furnitureItems, 'Furnitur');
-    }
-
-    return SearchOutcome(rooms: rooms, items: items);
   }
 }

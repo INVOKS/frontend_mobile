@@ -1,6 +1,5 @@
-import '../../features/inventory/models/inventory_item.dart';
+import 'package:fe_mobile/features/inventory/models/inventory_item.dart';
 
-// Membuat 3 unit inventaris untuk setiap jenis barang.
 List<InventoryUnit> createDummyUnits(
   String prefix, {
   List<int> bookedNumbers = const [],
@@ -15,95 +14,83 @@ List<InventoryUnit> createDummyUnits(
   });
 }
 
-// ==========================================
-// INVENTARIS ELEKTRONIK
-// ==========================================
-
 final List<InventoryItem> electronicItems = [
   InventoryItem(
     id: 'EL001',
     name: 'Proyektor',
-    imagePath: 'assets/images/items/proyektor.png',
+    imagePath: '',
     units: createDummyUnits('PY', bookedNumbers: [1]),
   ),
   InventoryItem(
     id: 'EL002',
     name: 'HDMI',
-    imagePath: 'assets/images/items/hdmi.png',
+    imagePath: '',
     units: createDummyUnits('HDMI'),
   ),
   InventoryItem(
     id: 'EL003',
     name: 'Mic wireless',
-    imagePath: 'assets/images/items/mic-wireless.png',
+    imagePath: '',
     units: createDummyUnits('MW'),
   ),
   InventoryItem(
     id: 'EL004',
     name: 'Sound',
-    imagePath: 'assets/images/items/sound-system.png',
+    imagePath: '',
     units: createDummyUnits('SD'),
   ),
   InventoryItem(
     id: 'EL005',
     name: 'Kamera',
-    imagePath: 'assets/images/items/camera.png',
+    imagePath: '',
     units: createDummyUnits('KM'),
   ),
   InventoryItem(
     id: 'EL006',
     name: 'Speaker',
-    imagePath: 'assets/images/items/sound.png',
+    imagePath: '',
     units: createDummyUnits('SP'),
   ),
 ];
-
-// ==========================================
-// INVENTARIS FURNITUR
-// ==========================================
 
 final List<InventoryItem> furnitureItems = [
   InventoryItem(
     id: 'FR001',
     name: 'Sofa',
-    imagePath: 'assets/images/items/sofa.png',
+    imagePath: '',
     units: createDummyUnits('SF', bookedNumbers: [1]),
   ),
   InventoryItem(
     id: 'FR002',
     name: 'Meja kelas',
-    imagePath: 'assets/images/items/meja.png',
+    imagePath: '',
     units: createDummyUnits('MK'),
   ),
   InventoryItem(
     id: 'FR003',
     name: 'Kursi merah',
-    imagePath: 'assets/images/items/kursimerah.png',
+    imagePath: '',
     units: createDummyUnits('KR'),
   ),
   InventoryItem(
     id: 'FR004',
     name: 'Kursi kelas',
-    imagePath: 'assets/images/items/kursi.png',
+    imagePath: '',
     units: createDummyUnits('KK'),
   ),
   InventoryItem(
     id: 'FR005',
     name: 'Meja kecil',
-    imagePath: 'assets/images/items/meja-bulat.png',
+    imagePath: '',
     units: createDummyUnits('MC'),
   ),
   InventoryItem(
     id: 'FR006',
     name: 'Tiang banner',
-    imagePath: 'assets/images/items/tiang-banner.png',
+    imagePath: '',
     units: createDummyUnits('TB'),
   ),
 ];
-
-// ==========================================
-// SEMUA INVENTARIS
-// ==========================================
 
 final List<InventoryItem> allInventoryItems = [
   ...electronicItems,

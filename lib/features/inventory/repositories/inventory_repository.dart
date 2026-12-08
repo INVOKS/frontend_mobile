@@ -1,6 +1,5 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../data/repositories/inventory_dummy.dart' as dummy;
 import '../models/inventory_item.dart';
 
 export '../../room/repositories/room_repository.dart' show generateIdempotencyKey;
@@ -123,63 +122,5 @@ class ApiInventoryRepository implements InventoryRepository {
       throw const ApiException('Response peminjaman barang tidak valid.');
     }
     return ItemBorrowingResult.fromJson(data);
-  }
-}
-
-class DummyInventoryRepository implements InventoryRepository {
-  @override
-  Future<List<ItemCategory>> fetchCategories() async {
-    return const [
-      ItemCategory(id: 1, name: 'Furnitur', slug: 'furnitur'),
-      ItemCategory(id: 2, name: 'Elektronik', slug: 'elektronik'),
-    ];
-  }
-
-  @override
-  Future<List<InventoryItem>> fetchItems({
-    int? categoryId,
-    String? q,
-  }) async {
-    final all = categoryId == 1
-        ? dummy.furnitureItems
-        : categoryId == 2
-            ? dummy.electronicItems
-            : [...dummy.furnitureItems, ...dummy.electronicItems];
-
-    if (q == null || q.trim().isEmpty) return all;
-    final lower = q.trim().toLowerCase();
-    return all.where((i) => i.name.toLowerCase().contains(lower)).toList();
-  }
-
-  @override
-  Future<InventoryItem> fetchItemById(int id) async {
-    final all = [...dummy.furnitureItems, ...dummy.electronicItems];
-    final found = all.where((i) => i.numericId == id || i.id == '$id');
-    if (found.isNotEmpty) return found.first;
-    throw const ApiException('Barang tidak ditemukan.', statusCode: 404);
-  }
-
-  @override
-  Future<ItemUnitAvailabilityDay> fetchUnitDayAvailability(
-    int unitId,
-    String date,
-  ) async {
-    throw const ApiException('Dummy tidak mendukung availability API.');
-  }
-
-  @override
-  Future<ItemUnitMonthAvailability> fetchUnitMonthAvailability(
-    int unitId,
-    String month,
-  ) async {
-    throw const ApiException('Dummy tidak mendukung availability API.');
-  }
-
-  @override
-  Future<ItemBorrowingResult> createBorrowing(
-    ItemBorrowingRequest request, {
-    String? idempotencyKey,
-  }) async {
-    throw const ApiException('Dummy tidak mendukung submit peminjaman.');
   }
 }
