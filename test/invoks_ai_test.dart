@@ -697,7 +697,7 @@ void main() {
       expect(find.text('Gunakan Form Manual'), findsOneWidget);
     });
 
-    test('InvoksAiController includes Hari lusa in starter and date chips',
+    test('InvoksAiController includes Lusa in starter and date chips',
         () async {
       String? sentText;
       final mockClient = MockClient((request) async {
@@ -741,11 +741,11 @@ void main() {
       await controller.sendUserMessage('Rapat 15 orang');
       expect(
         controller.suggestionChips,
-        containsAll(['Hari ini', 'Besok', 'Hari lusa']),
+        containsAll(['Hari ini', 'Besok', 'Lusa']),
       );
 
-      await controller.sendUserMessage('Hari lusa');
-      expect(sentText, 'Hari lusa');
+      await controller.sendUserMessage('Lusa');
+      expect(sentText, 'Lusa');
     });
   });
 }

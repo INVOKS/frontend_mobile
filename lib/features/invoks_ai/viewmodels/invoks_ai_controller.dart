@@ -50,7 +50,7 @@ class InvoksAiController extends ChangeNotifier {
     if (!hasUserMsg) {
       return const [
         'Rapat 20 orang besok jam 09:00 sampai 11:00 butuh proyektor',
-        'Rapat 15 orang hari lusa jam 10:00-12:00',
+        'Rapat 15 orang lusa jam 10:00-12:00',
         'Seminar 50 orang hari ini jam 13:00-15:00',
         'Sidang 10 orang besok jam 10:00 sampai 12:00',
       ];
@@ -59,7 +59,7 @@ class InvoksAiController extends ChangeNotifier {
     if (_lastMissing.isNotEmpty) {
       final chips = <String>[];
       if (_lastMissing.contains('date')) {
-        chips.addAll(const ['Hari ini', 'Besok', 'Hari lusa']);
+        chips.addAll(const ['Hari ini', 'Besok', 'Lusa']);
       }
       if (_lastMissing.contains('startTime') ||
           _lastMissing.contains('endTime')) {
