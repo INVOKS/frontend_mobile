@@ -78,10 +78,9 @@ class InventoryItem {
     this.imageUrl,
     this.isActive = true,
     this.category,
-    int? totalUnits,
-    int? availableUnits,
-  })  : _totalUnits = totalUnits,
-        _availableUnits = availableUnits;
+    this._totalUnits,
+    this._availableUnits,
+  });
 
   final String id;
   final int numericId;

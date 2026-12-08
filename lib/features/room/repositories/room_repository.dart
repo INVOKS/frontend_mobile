@@ -55,7 +55,7 @@ class ApiRoomRepository implements RoomRepository {
     String? q,
   }) async {
     final query = <String, dynamic>{
-      if (buildingId != null) 'buildingId': buildingId,
+      'buildingId': ?buildingId,
       if (floor != null && floor.trim().isNotEmpty) 'floor': floor.trim(),
       if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
     };

@@ -9,25 +9,21 @@ import '../../viewmodels/booking_history_controller.dart';
 class BookingHistoryDetailScreen extends StatefulWidget {
   const BookingHistoryDetailScreen.room({
     super.key,
-    required int roomBookingId,
-    BookingHistory? initialRoomBooking,
+    required int this._roomBookingId,
+    this._initialRoomBooking,
     this.onRoomUpdated,
     this.controller,
-  })  : _roomBookingId = roomBookingId,
-        _initialRoomBooking = initialRoomBooking,
-        _itemBorrowingId = null,
+  })  : _itemBorrowingId = null,
         _initialItemBorrowing = null,
         onItemUpdated = null;
 
   const BookingHistoryDetailScreen.item({
     super.key,
-    required int itemBorrowingId,
-    ItemBookingHistory? initialItemBorrowing,
+    required int this._itemBorrowingId,
+    this._initialItemBorrowing,
     this.onItemUpdated,
     this.controller,
-  })  : _itemBorrowingId = itemBorrowingId,
-        _initialItemBorrowing = initialItemBorrowing,
-        _roomBookingId = null,
+  })  : _roomBookingId = null,
         _initialRoomBooking = null,
         onRoomUpdated = null;
 

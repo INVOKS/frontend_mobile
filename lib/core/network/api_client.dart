@@ -260,7 +260,7 @@ class ApiClient {
       if (hasBody) 'Content-Type': 'application/json',
       if (requiresAuth && token != null && token.trim().isNotEmpty)
         'Authorization': 'Bearer ${token.trim()}',
-      if (extraHeaders != null) ...extraHeaders,
+      ...?extraHeaders,
     };
   }
 

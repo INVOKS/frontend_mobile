@@ -97,13 +97,13 @@ class RoomRecommendationCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: rec.isBestMatch
-                    ? AppColors.primary.withOpacity(0.4)
-                    : Colors.black.withOpacity(0.08),
+                    ? AppColors.primary.withValues(alpha: 0.4)
+                    : Colors.black.withValues(alpha: 0.08),
                 width: rec.isBestMatch ? 1.5 : 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
+                  color: Colors.black.withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),
@@ -127,7 +127,7 @@ class RoomRecommendationCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.1),
+                              color: AppColors.primary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Icon(
