@@ -1,3 +1,11 @@
+**Nama Project:** INVOKS (Inventaris & Booking Kampus)
+
+| No | Nama Lengkap | NIM | Peran |
+|---|---|---|---|
+| 1 | `Muhammad Mu'taz Syafiq` | `<NIM 253140700111034>` | `<Backend Developer>` |
+| 2 | `Cantika Rizky Rahmayanti Putri` | `<NIM 253140700111031>` | `<Frontend Developer>` |
+| 3 | `Bilqis Nailatul Muna` | `<NIM 253140707111109>` | `<Frontend Developer>` |
+
 # INVOKS Mobile (`fe_mobile`)
 
 Aplikasi mobile dan web berbasis Flutter untuk sistem peminjaman ruangan, inventaris barang, serta asisten rekomendasi ruangan **INVOKS AI**.
